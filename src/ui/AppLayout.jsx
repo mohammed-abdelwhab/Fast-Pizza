@@ -12,7 +12,7 @@ function AppLayout() {
 
   if (appState === "loading") return <Loader />;
   return (
-    <div className="grid h-dvh grid-rows-[auto_1fr_auto] overflow-x-hidden bg-gradient-to-b from-cream-50 via-mustard-100 to-mustard-300">
+    <div className="from-cream-50 via-mustard-100 to-mustard-300 grid h-dvh grid-rows-[auto_1fr_auto] overflow-x-hidden bg-gradient-to-b">
       <Header />
 
       <div className="overflow-y-auto px-6 py-2 md:flex md:py-4">

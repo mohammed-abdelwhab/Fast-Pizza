@@ -60,3 +60,21 @@ const cartSlice = createSlice({
 export default cartSlice.reducer;
 export const { addItem, removeItem, deleteCart, incQuantity, decQuantity } =
   cartSlice.actions;
+
+//* getter callback functions for useSelector() to get some driven state:
+
+export const getTotalNum = (state) =>
+  state.cart.cart.reduce((acc, curr) => {
+    acc = acc + curr.quantity;
+    return acc;
+  }, 0);
+
+export const getTotalPrice = (state) =>
+  state.cart.cart.reduce((acc, curr) => {
+    acc = acc + curr.unitPrice * curr.quantity;
+    return acc;
+  }, 0);
+
+export const getIsEmptyCart = (state) => state.cart.cart.length === 0;
+
+export const getCart = (state) => state.cart.cart;
