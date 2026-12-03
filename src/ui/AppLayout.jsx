@@ -12,11 +12,12 @@ function AppLayout() {
     <div className="flex min-h-screen flex-col bg-background">
       <Header />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-gutter-mobile py-space-lg sm:px-gutter-tablet lg:px-gutter">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-gutter-mobile pb-20 pt-[5.5rem] sm:px-gutter-tablet lg:px-gutter">
         <Outlet />
       </main>
 
       <StickyCartBar />
+      {appState === "loading" && <Loader />}
     </div>
   );
 }

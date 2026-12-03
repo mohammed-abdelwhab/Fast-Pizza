@@ -7,6 +7,17 @@ export default {
       // Color palette (Material 3 / Stitch)
       colors: {
         background: "#fff8f5",
+        "on-background": "#1e1b19",
+        "on-primary-fixed": "#370e00",
+        "on-primary-fixed-variant": "#7f2b00",
+        "on-secondary-fixed": "#2a1700",
+        "on-secondary-fixed-variant": "#653e00",
+        "on-tertiary-fixed": "#002113",
+        "on-tertiary-fixed-variant": "#005236",
+        "surface-dim": "#e0d8d5",
+        "surface-bright": "#fff8f5",
+        "surface-variant": "#e9e1dd",
+        "inverse-primary": "#ffb599",
         surface: "#fff8f5",
         "surface-container-low": "#faf2ee",
         "surface-container": "#f4ece8",

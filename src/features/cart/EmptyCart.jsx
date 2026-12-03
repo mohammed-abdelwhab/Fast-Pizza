@@ -3,15 +3,10 @@ import LinkBtn from "../../ui/LinkBtn";
 function EmptyCart() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-8">
-      {/* Top Navigation */}
-      <div className="mb-6">
-        <LinkBtn to={"menu"}>&larr; Back to menu</LinkBtn>
-      </div>
-
       {/* Empty State Card */}
-      <div className="flex flex-col items-center justify-center rounded-2xl border border-mustard-200 bg-cream-50 px-6 py-12 text-center shadow-sm">
+      <div className="bg-cream-50 flex flex-col items-center justify-center px-6 py-12 text-center">
         {/* Decorative Icon Badge */}
-        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-mustard-100 text-mustard-700 ring-4 ring-cream-100">
+        <div className="text-mustard-700 mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary-container ring-4 ring-primary">
           <svg
             className="h-8 w-8"
             fill="none"
@@ -28,13 +23,14 @@ function EmptyCart() {
         </div>
 
         {/* Heading & Message */}
-        <h2 className="text-xl font-semibold text-stone-900">
-          Your cart is empty
-        </h2>
+        <h2 className="text-xl font-bold text-primary">Your cart is empty</h2>
         <p className="mt-2 max-w-sm text-sm text-stone-700">
           Your cart is still empty. Start adding some delicious pizzas from our
           menu!
         </p>
+        <div className="mt-4">
+          <LinkBtn to={"menu"}>&larr; Back to menu</LinkBtn>
+        </div>
       </div>
     </div>
   );

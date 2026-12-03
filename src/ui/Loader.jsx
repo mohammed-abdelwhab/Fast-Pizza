@@ -1,7 +1,7 @@
 function Loader() {
   return (
-    <div className="absolute inset-0 flex items-center justify-center bg-mustard-200/30 backdrop-blur-md">
-      <div className="loader"></div>;
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-background/60 backdrop-blur-md">
+      <div className="loader"></div>
     </div>
   );
 }
