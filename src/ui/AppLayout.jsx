@@ -1,29 +1,22 @@
 import { Outlet, useNavigation } from "react-router-dom";
 import Header from "./Header";
-import CartOverview from "../features/cart/CartOverview";
 import Loader from "./Loader";
-
-// The Applayout is: Header --> {some content based on the route} --> the cart overview as if it's a footer
+import StickyCartBar from "../features/cart/StickyCartBar";
 
 function AppLayout() {
-  // Making a generic loader to indicate any loading state in the app using useNavigation custom hook
-
   const { state: appState } = useNavigation();
 
   if (appState === "loading") return <Loader />;
+
   return (
-    <div className="from-cream-50 via-mustard-100 to-mustard-300 grid h-dvh grid-rows-[auto_1fr_auto] overflow-x-hidden bg-gradient-to-b">
+    <div className="flex min-h-screen flex-col bg-background">
       <Header />
 
-      <div className="overflow-y-auto px-6 py-2 md:flex md:py-4">
-        <main className="mx-auto my-auto w-full max-w-7xl">
-          {/** The outlet component acts like the children prop -->
-           *      decides which component will be rendered in the nested child route
-           */}
-          <Outlet />
-        </main>
-      </div>
-      <CartOverview />
+      <main className="mx-auto w-full max-w-7xl flex-1 px-gutter-mobile py-space-lg sm:px-gutter-tablet lg:px-gutter">
+        <Outlet />
+      </main>
+
+      <StickyCartBar />
     </div>
   );
 }
