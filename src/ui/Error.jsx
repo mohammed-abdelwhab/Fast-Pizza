@@ -30,7 +30,7 @@ function Error() {
           Whoops! That slice went missing.
         </h1>
 
-        <p className="mt-2 font-body-base text-body-base text-on-surface-variant">
+        <p className="mt-2 font-body-base text-body-base text-on-primary-fixed-variant">
           {message}
         </p>
 

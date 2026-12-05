@@ -1,12 +1,13 @@
 import { createSlice } from "@reduxjs/toolkit";
 
 /**
- * --- Object's structure in the cart :
+ * --- Object's structure in the cart before creating the order ---- :
  *    {
  *      pizzaId: 12,
  *      name: "Romana",
- *      quantity: 1,
- *      unitPrice: 25
+ *      quantity: 2,
+ *      unitPrice: 25,
+ *      totalPrice: 50
  * }
  */
 
