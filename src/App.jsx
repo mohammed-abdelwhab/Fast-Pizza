@@ -8,7 +8,7 @@ import Order from "./features/order/Order";
 import AppLayout from "./ui/AppLayout";
 import { loader as menuLoader } from "./features/menu/Menu";
 import { loader as orderLoader } from "./features/order/Order";
-import { action as formAction } from "./features/order/CreateOrder";
+import { createOrderAction } from "./features/order/createOrderAction";
 import { action as updateAction } from "./features/order/UpdateOrder";
 //TODO 1) A new way of creating routes --> createBrowserRouter() takes array of objects
 //TODO 2) Each object descripes a route and it's child routes
@@ -36,7 +36,7 @@ const routes = createBrowserRouter([
       {
         path: "/order/new",
         element: <CreateOrder />,
-        action: formAction,
+        action: createOrderAction,
       },
       {
         path: "/order/:orderId",

@@ -1,5 +1,5 @@
 import { useSelector } from "react-redux";
-import { useNavigation } from "react-router-dom";
+import { useActionData, useNavigation } from "react-router-dom";
 import { formatCurrency } from "../../utils/helpers";
 import { getCart, getTotalNum, getTotalPrice } from "../cart/cartSlice";
 import { PRIORITY_PERCENT, PRIORITY_RATE } from "../../utils/constants";
@@ -11,16 +11,20 @@ function CheckoutSummary({ withPriority }) {
 
   const isSubmitting = useNavigation().state === "submitting";
 
+  const formErrors = useActionData();
+  const formError = !isSubmitting ? formErrors?.formErr : null;
+
+  // This is a preview for the user; the order API returns the final priorityPrice.
   const priorityFee = withPriority ? subtotal * PRIORITY_RATE : 0;
   const total = subtotal + priorityFee;
 
   return (
     <div className="flex flex-col gap-space-lg rounded-2xl bg-surface-container-lowest p-space-md shadow-md sm:p-space-xl">
-      {/* Header */}
+      {/* Header: section label, title and the number of pizzas */}
       <div className="flex items-center justify-between gap-space-sm">
         <div className="flex flex-col gap-0.5">
           <span className="font-label-caps text-label-caps uppercase text-outline">
-            02 / Order Summary
+            04 / Order Summary
           </span>
           <h2 className="font-headline-md text-headline-md text-on-surface">
             Your Wood-Fired Cart
@@ -31,7 +35,7 @@ function CheckoutSummary({ withPriority }) {
         </span>
       </div>
 
-      {/* Line items */}
+      {/* Line items: thumbnail, "2× Name", unit price and the line total */}
       <ul className="flex flex-col gap-space-sm">
         {cart.map((item) => (
           <li
@@ -39,6 +43,7 @@ function CheckoutSummary({ withPriority }) {
             className="flex items-center gap-space-md rounded-xl bg-surface-container-low p-space-sm"
           >
             <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-surface-container shadow-sm">
+              {/* Fallback icon for items without an image */}
               {item.imageUrl ? (
                 <img
                   src={item.imageUrl}
@@ -67,7 +72,7 @@ function CheckoutSummary({ withPriority }) {
         ))}
       </ul>
 
-      {/* Cost breakdown */}
+      {/* Cost breakdown: subtotal, priority fee (dimmed when unchecked), total */}
       <div className="flex flex-col gap-space-sm rounded-xl bg-surface-container-low p-space-md">
         <div className="flex items-center justify-between font-body-base text-body-base text-on-surface-variant">
           <span>Subtotal</span>
@@ -104,7 +109,20 @@ function CheckoutSummary({ withPriority }) {
         </div>
       </div>
 
-      {/* Submit button: lives outside the <Form>, linked to it by id */}
+      {/* Form-level error, right above the submit button.
+          role="alert" makes screen readers announce it when it appears. */}
+      {formError && (
+        <div
+          role="alert"
+          className="flex items-start gap-space-sm rounded-xl bg-error-container p-space-md text-on-error-container"
+        >
+          <span className="material-symbols-outlined text-[20px]">error</span>
+          <p className="font-body-sm text-body-sm">{formError}</p>
+        </div>
+      )}
+
+      {/* Submit button: lives outside the <Form>, linked to it by id
+          (form="checkout-form" matches <Form id="checkout-form">) */}
       <button
         type="submit"
         form="checkout-form"

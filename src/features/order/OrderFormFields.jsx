@@ -1,18 +1,26 @@
+import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useActionData } from "react-router-dom";
 import { getCart } from "../cart/cartSlice";
 import { fetchAddress } from "../user/userSlice";
 import { PRIORITY_PERCENT } from "../../utils/constants";
 
-//* Class strings reused by the three inputs
+//* Class strings reused by several fields
 const labelClass =
   "flex items-center justify-between font-label-base text-label-base text-on-surface";
+
 const hintClass = "font-label-caps text-label-caps uppercase text-outline";
+
 const iconClass =
   "material-symbols-outlined pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[20px] text-outline";
+
 const inputClass =
   "h-12 w-full rounded-xl bg-surface-container-low pl-11 font-body-base text-body-base text-on-surface transition-all placeholder:text-outline focus:bg-surface-container-lowest focus:shadow-md focus:outline-none disabled:cursor-not-allowed disabled:opacity-60";
 
+const errorRingClass = "ring-2 ring-error/50";
+const errorTextClass = "font-body-sm text-body-sm text-error";
+
+//* Note: "#checkout-form" is the id of the <Form> in CreateOrder.jsx
 function OrderFormFields({ withPriority, onPriorityChange }) {
   const dispatch = useDispatch();
   const {
@@ -20,19 +28,25 @@ function OrderFormFields({ withPriority, onPriorityChange }) {
     address,
     position,
     status,
-    error: errorLocation,
+    error: errorLocation, // geolocation failure from the userSlice thunk
   } = useSelector((state) => state.user);
   const cart = useSelector(getCart);
 
-  // what the route's action returned (validation errors)
   const formErrors = useActionData();
+
+  useEffect(() => {
+    if (!formErrors) return;
+    document.querySelector('#checkout-form [aria-invalid="true"]')?.focus();
+  }, [formErrors]);
 
   const isLoadingLocation = status === "loading";
   const hasPosition = Boolean(position.latitude && position.longitude);
+  // Show the action's validation message, or else the geolocation failure
+  const addressError = formErrors?.addressErr || errorLocation;
 
   return (
     <>
-      {/* Full name */}
+      {/* Full name (pre-filled with the name given on the home page) */}
       <div className="flex flex-col gap-space-sm">
         <label htmlFor="customer" className={labelClass}>
           <span>Full Name</span>
@@ -46,13 +60,20 @@ function OrderFormFields({ withPriority, onPriorityChange }) {
             type="text"
             defaultValue={userName}
             placeholder="e.g. Mohamed Abdelwhab"
+            autoComplete="name"
+            aria-invalid={Boolean(formErrors?.nameErr)}
             required
-            className={`${inputClass} pr-4`}
+            className={`${inputClass} pr-4 ${
+              formErrors?.nameErr ? errorRingClass : ""
+            }`}
           />
         </div>
+        {formErrors?.nameErr && (
+          <p className={errorTextClass}>{formErrors.nameErr}</p>
+        )}
       </div>
 
-      {/* Phone */}
+      {/* Phone (Egyptian mobile, validated in createOrderAction) */}
       <div className="flex flex-col gap-space-sm">
         <label htmlFor="phone" className={labelClass}>
           <span>Phone Number</span>
@@ -64,21 +85,22 @@ function OrderFormFields({ withPriority, onPriorityChange }) {
             id="phone"
             name="phone"
             type="tel"
-            placeholder="11 valid numbers"
+            inputMode="numeric"
+            placeholder="e.g. 010xxxxxxxx"
+            autoComplete="tel"
+            aria-invalid={Boolean(formErrors?.phoneErr)}
             required
             className={`${inputClass} pr-4 ${
-              formErrors?.phoneErr ? "ring-2 ring-error/50" : ""
+              formErrors?.phoneErr ? errorRingClass : ""
             }`}
           />
         </div>
         {formErrors?.phoneErr && (
-          <p className="font-body-sm text-body-sm text-error">
-            {formErrors.phoneErr}
-          </p>
+          <p className={errorTextClass}>{formErrors.phoneErr}</p>
         )}
       </div>
 
-      {/* Address + Get Position */}
+      {/* Address + "Get Position" button */}
       <div className="flex flex-col gap-space-sm">
         <label htmlFor="address" className={labelClass}>
           <span>Delivery Address</span>
@@ -90,6 +112,11 @@ function OrderFormFields({ withPriority, onPriorityChange }) {
         </label>
         <div className="relative">
           <span className={iconClass}>location_on</span>
+          {/* defaultValue is only read on mount, and not at all once the user
+              has typed. key={address} makes React rebuild the input whenever
+              the fetched address changes, so it always shows up.
+              aria-invalid uses only the action's error: a failed geolocation
+              isn't an invalid value, and must not steal focus. */}
           <input
             key={address}
             id="address"
@@ -97,10 +124,15 @@ function OrderFormFields({ withPriority, onPriorityChange }) {
             type="text"
             defaultValue={address}
             placeholder="Street address, apt, or suite"
+            autoComplete="street-address"
             disabled={isLoadingLocation}
+            aria-invalid={Boolean(formErrors?.addressErr)}
             required
-            className={`${inputClass} pr-36`}
+            className={`${inputClass} pr-36 ${
+              formErrors?.addressErr ? errorRingClass : ""
+            }`}
           />
+          {/* type="button" so it never submits the form */}
           <button
             type="button"
             onClick={() => dispatch(fetchAddress())}
@@ -117,14 +149,14 @@ function OrderFormFields({ withPriority, onPriorityChange }) {
             <span>{isLoadingLocation ? "Locating..." : "Get Position"}</span>
           </button>
         </div>
-        {errorLocation && (
-          <p className="font-body-sm text-body-sm text-error">
-            {errorLocation}
-          </p>
-        )}
+        {addressError && <p className={errorTextClass}>{addressError}</p>}
       </div>
 
-      {/* Priority checkbox card */}
+      {/* Priority checkbox card. The real checkbox is visually hidden
+          (sr-only) but still works for keyboards and screen readers; the
+          styled box next to it mirrors its state. Controlled by the parent:
+          checked comes in as a prop, changes go out through onPriorityChange.
+          An unchecked checkbox sends nothing; a checked one sends "true". */}
       <label
         htmlFor="priority"
         className="flex cursor-pointer select-none items-start gap-space-md rounded-2xl bg-primary-fixed/40 p-space-md transition-all hover:bg-primary-fixed/60 sm:p-space-lg"
@@ -167,7 +199,9 @@ function OrderFormFields({ withPriority, onPriorityChange }) {
         </div>
       </label>
 
-      {/* Hidden inputs (cart object && position coords): the action reads these from the form data */}
+      {/* Hidden inputs (cart array && position coords): data the action needs
+          that has no visible field. A form can only send strings, so the cart
+          is JSON-stringified here and parsed back in the action. */}
       <input type="hidden" name="cart" value={JSON.stringify(cart)} />
       <input
         type="hidden"
