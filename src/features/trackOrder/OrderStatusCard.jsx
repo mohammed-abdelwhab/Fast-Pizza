@@ -1,4 +1,4 @@
-import { calcMinutesLeft, formatDate } from "../../utils/helpers";
+import { formatDate } from "../../utils/helpers";
 
 // Icon style that fills the Material Symbols glyph
 const filled = { fontVariationSettings: "'FILL' 1" };
@@ -9,11 +9,11 @@ const STATUS_LABELS = {
   delivered: "delivered",
 };
 
-function OrderStatusCard({ order }) {
+// minutesLeft comes from the parent (Order.jsx), which keeps it live
+function OrderStatusCard({ order, minutesLeft, className = "" }) {
   const { id, status, priority, estimatedDelivery } = order;
 
   const isDelivered = status === STATUS_LABELS.delivered;
-  const minutesLeft = calcMinutesLeft(estimatedDelivery);
 
   // Three cases for the headline:
   // 1) the API says delivered, 2) time is left, 3) time is up but the API hasn't switched the status yet
@@ -28,7 +28,9 @@ function OrderStatusCard({ order }) {
   }
 
   return (
-    <section className="flex flex-col gap-space-md rounded-2xl bg-surface-container-lowest p-space-md shadow-sm sm:p-space-xl">
+    <section
+      className={`flex flex-col gap-space-md rounded-2xl bg-surface-container-lowest p-space-md shadow-sm sm:p-space-xl ${className}`}
+    >
       <span className="font-label-caps text-label-caps uppercase tracking-widest text-outline">
         Order tracking
       </span>

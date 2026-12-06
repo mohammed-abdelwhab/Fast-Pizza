@@ -1,11 +1,15 @@
 import { useEffect } from "react";
-import { useFetcher, useLoaderData } from "react-router-dom";
+import { useFetcher, useLoaderData, useRevalidator } from "react-router-dom";
 import { getOrder } from "../../services/apiRestaurant";
+
+import { useMinutesLeft } from "../../hooks/useMinutesLeft";
 
 import LinkBtn from "../../ui/LinkBtn";
 import OrderItem from "./OrderItem";
+import OrderProgressBar from "./OrderProgressBar";
 import OrderStatusCard from "./OrderStatusCard";
 import PaymentSummary from "./PaymentSummary";
+import KitchenCard from "./KitchenCard";
 
 // Here the id sent as a param in the input search is received here with the loader function
 export async function loader({ params }) {
@@ -18,9 +22,21 @@ export async function loader({ params }) {
 
 function Order() {
   const order = useLoaderData();
-  const { cart } = order; //this cart is comming from the api not the store
-
+  const { cart, status, estimatedDelivery } = order;
   const totalItems = cart.reduce((acc, curr) => acc + curr.quantity, 0);
+
+  //! Feat: the live status tracker and timer count down
+
+  /**Live countdown: calculated once here and passed down so the OrderStatusCard && OrederProgressBar share one times  */
+
+  const minutesLeft = useMinutesLeft(estimatedDelivery);
+
+  /** douple check by re-runing the page if the api's status is still "preparing" and no minutes left by using useRevalidator() react router hook */
+
+  const { revalidate } = useRevalidator();
+  useEffect(() => {
+    if (status === "preparing" && minutesLeft <= 0) revalidate();
+  }, [status, minutesLeft, revalidate]);
 
   //*** We need to display the pizza image and ingredients
   // *they aren't provided from the api so we will fetch them from the "/menu" route when the Order.jsx page first mounts  */
@@ -37,7 +53,16 @@ function Order() {
         <LinkBtn to="menu">&larr; Back to menu</LinkBtn>
       </div>
 
-      <OrderStatusCard order={order} />
+      <div className="grid grid-cols-1 gap-space-lg lg:grid-cols-12 lg:gap-space-xl">
+        <OrderStatusCard
+          order={order}
+          minutesLeft={minutesLeft}
+          className="lg:col-span-7"
+        />
+        <KitchenCard className="lg:col-span-5" />
+      </div>
+
+      <OrderProgressBar status={status} minutesLeft={minutesLeft} />
 
       <div className="grid grid-cols-1 items-start gap-space-lg lg:grid-cols-12 lg:gap-space-xl">
         {/* Left: itemized receipt */}
