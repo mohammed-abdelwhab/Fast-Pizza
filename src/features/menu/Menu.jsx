@@ -13,7 +13,7 @@ function Menu() {
   const menu = useLoaderData();
 
   return (
-    <ul className="mx-1 grid grid-cols-2 gap-4 md:mx-3 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-gutter-mobile sm:grid-cols-3 sm:gap-gutter-tablet lg:grid-cols-4 lg:gap-gutter">
       {menu.map((item) => (
         <MenuItem pizza={item} key={item.id} />
       ))}

@@ -1,73 +1,118 @@
+import { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { Link } from "react-router-dom";
 import LinkBtn from "../../ui/LinkBtn";
+import ConfirmModal from "../../ui/ConfirmModal";
 import CartItem from "./CartItem";
 import EmptyCart from "./EmptyCart";
-import ConfirmModal from "../../ui/ConfirmModal";
 import { formatCurrency } from "../../utils/helpers";
-import { useNavigate } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
-import { deleteCart } from "./cartSlice";
-import { useState } from "react";
+import { deleteCart, getCart, getTotalNum, getTotalPrice } from "./cartSlice";
 
 function Cart() {
-  const navigate = useNavigate();
   const dispatch = useDispatch();
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const cart = useSelector((state) => state.cart.cart);
-  const total = useSelector((state) =>
-    state.cart.cart.reduce(
-      (acc, curr) => acc + curr.unitPrice * curr.quantity,
-      0,
-    ),
-  );
+  const cart = useSelector(getCart);
+  const totalNum = useSelector(getTotalNum);
+  const total = useSelector(getTotalPrice);
+  const userName = useSelector((state) => state.user.userName);
 
-  function handleConfirm() {
-    navigate("/order/new");
-  }
   function handleClear() {
     dispatch(deleteCart());
+    setIsModalOpen(false);
   }
 
   if (cart.length === 0) return <EmptyCart />;
 
   return (
-    <div className="mx-auto max-w-2xl px-6 py-3">
-      <LinkBtn to={"menu"}>&larr; Back to menu</LinkBtn>
+    <div className="mx-auto w-full max-w-2xl">
+      <div className="mb-6">
+        <LinkBtn to="menu">&larr; Back to menu</LinkBtn>
+      </div>
 
-      <h2 className="mt-6 font-display text-3xl font-bold text-stone-900">
-        Your cart
-      </h2>
+      {/* Heading */}
+      <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <span className="mb-1 block font-label-caps text-label-caps uppercase tracking-widest text-outline">
+            Order Funnel • Step 02
+          </span>
+          <h1 className="font-headline-lg text-headline-lg-mobile text-on-surface sm:text-headline-lg">
+            Your Cart
+            {userName && (
+              <>
+                , <span className="capitalize">{userName}</span>
+              </>
+            )}
+          </h1>
+        </div>
 
-      {/** ----- Cart Item Component ----- */}
-      <div className="mt-6 space-y-4">
+        <div className="flex items-center gap-2 self-start rounded-xl bg-surface-container-low px-3.5 py-2 sm:self-auto">
+          <span
+            className="material-symbols-outlined text-[20px] text-primary"
+            style={{ fontVariationSettings: "'FILL' 1" }}
+          >
+            local_fire_department
+          </span>
+          <span className="font-body-sm text-body-sm text-on-surface-variant">
+            <strong className="text-on-surface">{totalNum}</strong> wood-fired{" "}
+            {totalNum === 1 ? "item" : "items"}
+          </span>
+        </div>
+      </div>
+
+      {/* Items */}
+      <ul className="mb-8 flex flex-col gap-3">
         {cart.map((item) => (
           <CartItem key={item.pizzaId} item={item} />
         ))}
+      </ul>
+
+      {/* Summary */}
+      <div className="mb-6 rounded-2xl bg-surface-container-lowest p-6 shadow-md">
+        <span className="mb-4 block font-label-caps text-label-caps uppercase text-outline">
+          Order Summary
+        </span>
+
+        <div className="mb-5 flex items-center justify-between font-body-base text-body-base text-on-surface-variant">
+          <span>Subtotal</span>
+          <span className="font-price-tabular text-price-tabular tabular-nums text-on-surface">
+            {formatCurrency(total)}
+          </span>
+        </div>
+
+        <div className="-mx-6 -mb-6 flex items-center justify-between rounded-b-2xl bg-surface-container-low px-6 py-4">
+          <span className="font-headline-sm text-headline-sm text-on-surface">
+            Total
+          </span>
+          <span className="font-headline-lg text-headline-lg-mobile tabular-nums text-primary sm:text-headline-lg">
+            {formatCurrency(total)}
+          </span>
+        </div>
       </div>
 
-      {/** ----- Checkout Section ----- */}
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-stone-400 pt-6">
-        <div>
-          <p className="text-sm text-stone-500">Total</p>
-          <p className="font-display text-2xl font-bold text-stone-900">
-            {formatCurrency(total)}
-          </p>
-        </div>
-        <div className="flex gap-3">
-          <button
-            className="rounded-full border border-red-300 bg-red-500 px-6 py-2.5 font-body text-sm font-extrabold text-stone-300 hover:bg-red-600"
-            onClick={() => setIsModalOpen(true)}
-          >
-            Clear cart
-          </button>
-          <button
-            className="rounded-full border border-green-500 bg-basil-500 px-6 py-2.5 font-body text-sm font-extrabold text-stone-300 hover:bg-green-700"
-            onClick={handleConfirm}
-          >
-            Confirm
-          </button>
-        </div>
+      {/* Actions */}
+      <div className="flex flex-col items-center gap-3 sm:flex-row">
+        <Link
+          to="/order/new"
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-6 font-label-base text-label-base text-on-primary shadow-md transition-all hover:bg-primary-container hover:shadow-lg active:scale-[0.98] sm:flex-1"
+        >
+          <span>Order Pizzas</span>
+          <span className="material-symbols-outlined text-[18px]">
+            arrow_forward
+          </span>
+        </Link>
+
+        <button
+          type="button"
+          onClick={() => setIsModalOpen(true)}
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-surface-container-high px-6 font-label-base text-label-base text-on-surface transition-colors hover:bg-error-container hover:text-on-error-container active:scale-[0.98] sm:w-auto"
+        >
+          <span className="material-symbols-outlined text-[18px]">
+            remove_shopping_cart
+          </span>
+          <span>Clear Cart</span>
+        </button>
       </div>
-      {/** ------ Confirmation Modal ------------ */}
+
       <ConfirmModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}

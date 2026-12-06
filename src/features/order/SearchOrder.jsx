@@ -10,12 +10,12 @@ function SearchInput() {
     setQuery("");
   }
   return (
-    <form onSubmit={handleSubmit} className="shrink-0">
+    <form onSubmit={handleSubmit} className="w-full">
       <input
-        placeholder="Enter order ID#"
+        placeholder="Search order #..."
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        className="w-36 rounded-full bg-white px-4 py-2 text-sm text-stone-900 transition-all duration-300 placeholder:text-stone-400 focus:w-40 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-50 sm:w-64 sm:focus:w-72"
+        className="w-full h-10 pl-9 pr-4 rounded-full bg-surface-container-lowest text-body-sm font-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
       />
     </form>
   );
